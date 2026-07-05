@@ -1,0 +1,89 @@
+### Register User
+POST http://localhost:8080/expense-tracker/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Dhanya",
+  "email": "ddhanya376@gmail.com",
+  "password": "123456"
+}
+
+###
+
+### Login User
+POST http://localhost:8080/expense-tracker/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "ddhanya376@gmail.com",
+  "password": "123456"
+}
+
+###
+
+GET http://localhost:8080/expense-tracker/api/auth/me
+
+###
+
+POST http://localhost:8080/expense-tracker/api/auth/logout
+
+###
+
+GET http://localhost:8080/expense-tracker/api/auth/me
+
+###
+
+# @no-cookie-jar
+POST http://localhost:8080/expense-tracker/api/auth/login
+Content-Type: application/json
+
+{
+  "email":"ddhanya376@gmail.com",
+  "password":"123456"
+}
+
+###
+
+POST http://localhost:8080/expense-tracker/expenses/add
+Content-Type: application/json
+
+{
+  "title":"Lunch",
+  "description":"Chicken Biryani",
+  "amount":250,
+  "category":"Food",
+  "paymentMode":"UPI",
+  "expenseDate":"2026-07-06"
+}
+
+### Add Expense
+
+POST http://localhost:8080/expense-tracker/expenses/add
+Content-Type: application/x-www-form-urlencoded
+
+title=Lunch&
+description=Chicken+Biryani&
+amount=250&
+category=Food&
+paymentMode=UPI&
+expenseDate=2026-07-06
+
+### Get All Expenses
+
+GET http://localhost:8080/expense-tracker/expenses/all
+
+###
+GET http://localhost:8080/expense-tracker/expenses/11
+
+###
+GET http://localhost:8080/expense-tracker/expenses/update?id=11&title=Dinner&description=Pizza&amount=350&category=Food&paymentMode=UPI&expenseDate=2026-07-06
+
+###
+GET http://localhost:8080/expense-tracker/expenses/11
+
+###
+GET http://localhost:8080/expense-tracker/expenses/delete?id=11
+
+###
+GET http://localhost:8080/expense-tracker/expenses/all
+

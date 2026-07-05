@@ -1,88 +1,118 @@
 package com.expensetracker.controller;
 
+import com.expensetracker.dto.auth.AuthResponse;
+import com.expensetracker.dto.auth.LoginRequest;
+import com.expensetracker.dto.auth.RegisterRequest;
+import com.expensetracker.dto.auth.UserResponse;
 import com.expensetracker.entity.User;
 import com.expensetracker.service.UserService;
 import jakarta.servlet.http.HttpSession;
-import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
-@Controller
-@RequestMapping("/users")
+@RestController
+@RequestMapping("/api/auth")
 public class UserController {
 
     @Autowired
     private UserService userService;
 
     // ==========================
-    // User Registration
+    // Register
     // ==========================
+
     @PostMapping("/register")
-    @ResponseBody
-    public ResponseEntity<String> registerUser(
-            @Valid @ModelAttribute User user,
-            BindingResult result) {
+    public ResponseEntity<AuthResponse> register(
+            @RequestBody RegisterRequest request) {
 
-        if (result.hasErrors()) {
+        if (userService.emailExists(request.getEmail())) {
 
-            StringBuilder errors = new StringBuilder();
-
-            result.getFieldErrors().forEach(error ->
-                    errors.append(error.getField())
-                            .append(" : ")
-                            .append(error.getDefaultMessage())
-                            .append("\n"));
-
-            return ResponseEntity
-                    .status(HttpStatus.BAD_REQUEST)
-                    .body(errors.toString());
+            return ResponseEntity.badRequest()
+                    .body(new AuthResponse("Email already exists", null));
         }
 
-        if (userService.emailExists(user.getEmail())) {
-            return ResponseEntity
-                    .status(HttpStatus.BAD_REQUEST)
-                    .body("Email already exists");
-        }
+        User user = new User();
+
+        user.setName(request.getName());
+        user.setEmail(request.getEmail());
+        user.setPassword(request.getPassword());
 
         userService.registerUser(user);
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body("User Registered Successfully");
+        UserResponse response = new UserResponse();
+        response.setName(user.getName());
+        response.setEmail(user.getEmail());
+
+        return ResponseEntity.ok(
+                new AuthResponse(
+                        "User Registered Successfully",
+                        response
+                )
+        );
     }
 
     // ==========================
-    // User Login
+    // Login
     // ==========================
-    @GetMapping("/login")
-    @ResponseBody
-    public ResponseEntity<String> login(
-            @RequestParam("email") String email,
-            @RequestParam("password") String password,
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponse> login(
+            @RequestBody LoginRequest request,
             HttpSession session) {
 
-        User user = userService.login(email, password);
+        User user = userService.login(
+                request.getEmail(),
+                request.getPassword());
 
         session.setAttribute("loggedInUser", user);
 
-        return ResponseEntity
-                .ok("Login Successful. Welcome " + user.getName());
+        UserResponse response = new UserResponse();
+
+        response.setId(user.getId());
+        response.setName(user.getName());
+        response.setEmail(user.getEmail());
+
+        return ResponseEntity.ok(
+                new AuthResponse(
+                        "Login Successful",
+                        response
+                )
+        );
     }
 
     // ==========================
-    // User Logout
+    // Current User
     // ==========================
-    @GetMapping("/logout")
-    @ResponseBody
+
+    @GetMapping("/me")
+    public ResponseEntity<UserResponse> me(HttpSession session) {
+
+        User user = (User) session.getAttribute("loggedInUser");
+
+        if (user == null) {
+            return ResponseEntity.status(401).build();
+        }
+
+        UserResponse response = new UserResponse();
+
+        response.setId(user.getId());
+        response.setName(user.getName());
+        response.setEmail(user.getEmail());
+
+        return ResponseEntity.ok(response);
+    }
+
+    // ==========================
+    // Logout
+    // ==========================
+
+    @PostMapping("/logout")
     public ResponseEntity<String> logout(HttpSession session) {
 
         session.invalidate();
 
-        return ResponseEntity
-                .ok("Logged Out Successfully");
+        return ResponseEntity.ok("Logged Out Successfully");
     }
+
 }
